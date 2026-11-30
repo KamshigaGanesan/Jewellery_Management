@@ -1,23 +1,26 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useCallback, useState } from "react";
+import { login } from "@/services/authService";
+import { createAppointment } from "@/services/appointmentService";
+import { createCustomOrder } from "@/services/customOrderService";
 
 export function AuthForm() {
   const [message, setMessage] = useState("");
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  const onSubmit = useCallback(async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const payload = Object.fromEntries(formData.entries());
+    const email = String(formData.get("email") || "");
+    const password = String(formData.get("password") || "");
 
-    const response = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = await response.json();
-    setMessage(response.ok ? "Success. You can now access your dashboard." : data.error || "Failed");
-  }
+    try {
+      await login({ email, password });
+      setMessage("Success. You can now access your dashboard.");
+    } catch (err: any) {
+      setMessage(err?.message || "Login failed.");
+    }
+  }, []);
 
   return (
     <form onSubmit={onSubmit} className="luxury-card space-y-4 p-6">
@@ -34,17 +37,25 @@ export function AuthForm() {
 export function AppointmentForm() {
   const [message, setMessage] = useState("");
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  const onSubmit = useCallback(async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const payload = Object.fromEntries(formData.entries());
-    const response = await fetch("/api/appointments", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    setMessage(response.ok ? "Appointment request submitted." : "Unable to submit appointment.");
-  }
+    
+    try {
+      await createAppointment({
+        name: String(formData.get("name")),
+        email: String(formData.get("email")),
+        phone: String(formData.get("phone")),
+        date: String(formData.get("date")),
+        time: String(formData.get("time")),
+        mode: (formData.get("mode") as "showroom" | "video-call") || "showroom",
+        notes: String(formData.get("notes") || ""),
+      });
+      setMessage("Appointment request submitted.");
+    } catch (err: any) {
+      setMessage(err?.message || "Unable to submit appointment.");
+    }
+  }, []);
 
   return (
     <form onSubmit={onSubmit} className="luxury-card grid gap-3 p-6">
@@ -67,14 +78,19 @@ export function AppointmentForm() {
 export function CustomOrderForm() {
   const [message, setMessage] = useState("");
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  const onSubmit = useCallback(async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const formData = new FormData(form);
-    const response = await fetch("/api/custom-orders", { method: "POST", body: formData });
-    setMessage(response.ok ? "Custom order inquiry submitted." : "Submission failed.");
-    if (response.ok) form.reset();
-  }
+
+    try {
+      await createCustomOrder(formData);
+      setMessage("Custom order inquiry submitted.");
+      form.reset();
+    } catch (err: any) {
+      setMessage(err?.message || "Submission failed.");
+    }
+  }, []);
 
   return (
     <form onSubmit={onSubmit} className="luxury-card grid gap-3 p-6">

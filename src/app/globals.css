@@ -16,6 +16,9 @@
   --color-hero-overlay: rgba(38, 18, 12, 0.42);
   --color-maroon: #6a2332;
   --color-maroon-light: #9a4b57;
+  --font-playfair: "Playfair Display", Georgia, serif;
+  --font-inter: "Inter", system-ui, -apple-system, sans-serif;
+  --font-tamil: "Noto Sans Tamil", "Mukta Malar", sans-serif;
 }
 
 @layer base {

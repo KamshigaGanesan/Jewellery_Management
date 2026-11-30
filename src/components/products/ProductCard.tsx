@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import Image from "next/image";
 import { Heart, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
@@ -15,7 +17,7 @@ const FALLBACK_IMAGES: Record<string, string> = {
   thali: JEWELRY_IMAGES.thali,
   haram: JEWELRY_IMAGES.gold,
   jimikki: JEWELRY_IMAGES.jimikki,
-  bangles: JEWELRY_IMAGES.bangles,
+  bangles: "/images/products/placeholder-jewellery.png",
   rings: JEWELRY_IMAGES.gold,
   temple: JEWELRY_IMAGES.temple,
   diamond: JEWELRY_IMAGES.diamond,

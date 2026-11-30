@@ -19,12 +19,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+export async function generateStaticParams() {
+  const { collections } = await import("@/lib/data/mock");
+  return collections.map((c) => ({
+    slug: typeof c.slug === "string" ? c.slug : c.slug.current,
+  }));
+}
+
+const SLUG_TO_CATEGORY: Record<string, string> = {
+  "temple-jewelry": "temple",
+  "wedding-thali": "thali",
+  "jaffna-heritage": "haram",
+  "daily-gold": "gold",
+  "haram-collection": "haram",
+  "jimikki-collection": "jimikki",
+  "bangles-collection": "bangles",
+  "rings-collection": "rings",
+  "antique-collection": "antique",
+};
+
 export default async function CollectionDetailPage({ params }: Props) {
   const { slug } = await params;
   const collection = await getCollectionBySlug(slug);
   if (!collection) notFound();
 
   const allProducts = await getProducts();
+  const defaultCategory = SLUG_TO_CATEGORY[slug] || "all";
 
   return (
     <>
@@ -35,7 +55,11 @@ export default async function CollectionDetailPage({ params }: Props) {
       />
       <section className="section-padding pt-8">
         <div className="mx-auto max-w-7xl">
-          <ProductCatalog products={allProducts} />
+          <ProductCatalog
+            products={allProducts}
+            defaultCategory={defaultCategory}
+            title={`${collection.name} Catalog`}
+          />
         </div>
       </section>
     </>

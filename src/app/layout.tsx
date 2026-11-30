@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display, Noto_Sans_Tamil } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -12,26 +11,6 @@ import { BackToTop } from "@/components/ui/BackToTop";
 import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
 import { LuxuryLoader } from "@/components/ui/LuxuryLoader";
 import { SHOP } from "@/lib/constants";
-
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const notoTamil = Noto_Sans_Tamil({
-  subsets: ["tamil"],
-  variable: "--font-tamil",
-  display: "swap",
-  weight: ["400", "600", "700"],
-});
 
 export const metadata: Metadata = {
   title: {
@@ -69,8 +48,16 @@ export default function RootLayout({
     <html
       lang="ta"
       suppressHydrationWarning
-      className={`light ${playfair.variable} ${inter.variable} ${notoTamil.variable}`}
+      className="light"
     >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body className="font-sans text-[var(--color-text)] relative">
         <ThemeProvider>
           <WishlistProvider>

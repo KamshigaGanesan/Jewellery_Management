@@ -23,7 +23,7 @@
       "name": "Temple Jewelry",
       "slug": "temple-jewelry",
       "description": "Lakshmi motifs, kasu mala, and antique temple silhouettes.",
-      "imageUrl": "/images/hero/hero-tamil-bride-main.jpg",
+      "imageUrl": "/images/collections/lotus nack piece.jpeg",
       "featured": true
     },
     {
@@ -31,7 +31,63 @@
       "name": "Bridal Collection",
       "slug": "wedding-thali",
       "description": "Thali, jimikki, and wedding heirlooms for Tamil brides.",
-      "imageUrl": "/images/hero/hero-tamil-bride-main.jpg",
+      "imageUrl": "/images/collections/download (2).jpeg",
+      "featured": true
+    },
+    {
+      "id": "collection-3",
+      "name": "Lotus Pendants",
+      "slug": "jaffna-heritage",
+      "description": "Lotus motif pendant with pearl drops and heritage finish.",
+      "imageUrl": "/images/collections/download (4).jpeg",
+      "featured": true
+    },
+    {
+      "id": "collection-4",
+      "name": "Daily Gold Wear",
+      "slug": "daily-gold",
+      "description": "Elegant everyday gold chains, rings, and simple studs.",
+      "imageUrl": "/images/collections/download (1).jpeg",
+      "featured": true
+    },
+    {
+      "id": "collection-5",
+      "name": "Traditional Haram",
+      "slug": "haram-collection",
+      "description": "Royal multi-layered haram, mango mala, and statement ceremonial necklaces.",
+      "imageUrl": "/images/products/necklace-design-01.png",
+      "featured": true
+    },
+    {
+      "id": "collection-6",
+      "name": "Jimikki & Mattal",
+      "slug": "jimikki-collection",
+      "description": "Traditional bell jimikki earrings, peacock studs, and matching mattal ear-chains.",
+      "imageUrl": "/images/collections/jimikki-earrings.jpg",
+      "featured": true
+    },
+    {
+      "id": "collection-7",
+      "name": "Bangles & Kada",
+      "slug": "bangles-collection",
+      "description": "Handcrafted 22K kada, floral engraved valayal bangles, and bridal bracelets.",
+      "imageUrl": "/images/collections/bangles-kada.jpg",
+      "featured": true
+    },
+    {
+      "id": "collection-8",
+      "name": "Gold Rings & Bands",
+      "slug": "rings-collection",
+      "description": "Tamil signet rings, Navaratna rings, and handcrafted couple wedding bands.",
+      "imageUrl": "/images/collections/gold-rings.jpg",
+      "featured": true
+    },
+    {
+      "id": "collection-9",
+      "name": "Antique & Ceremonial Heirlooms",
+      "slug": "antique-collection",
+      "description": "Waist belts (vaddanam), nethi chutti, and ceremonial Bharatanatyam adornments.",
+      "imageUrl": "/images/products/necklace-design-02.png",
       "featured": true
     }
   ],
@@ -39,17 +95,33 @@
     {
       "id": "product-1",
       "name": "Temple Lakshmi Kasu Mala",
-      "category": "gold",
+      "category": "temple",
       "price": 485000,
-      "imageUrl": "/images/hero/hero-tamil-bride-main.jpg",
+      "imageUrl": "/images/collections/lotus nack piece.jpeg",
       "featured": true
     },
     {
       "id": "product-2",
       "name": "Bridal Thali Chain Set",
-      "category": "wedding",
+      "category": "thali",
       "price": 125000,
       "imageUrl": "/images/hero/hero-tamil-bride-main.jpg",
+      "featured": true
+    },
+    {
+      "id": "product-3",
+      "name": "Long Temple Haram",
+      "category": "haram",
+      "price": 650000,
+      "imageUrl": "/images/products/necklace-design-01.png",
+      "featured": true
+    },
+    {
+      "id": "product-4",
+      "name": "Traditional Kada Bangles",
+      "category": "bangles",
+      "price": 220000,
+      "imageUrl": "/images/collections/download (4).jpeg",
       "featured": true
     }
   ],
@@ -63,8 +135,8 @@
     }
   ],
   "goldPrice": {
-    "price22k": 360000,
-    "price24k": 391000,
-    "note": "Draft rates shown in the owner panel."
+    "price22k": 318000,
+    "price24k": 345000,
+    "note": "Updated on 2026-11-30 by Owner"
   }
 }

@@ -11,6 +11,11 @@ const COLLECTION_IMAGES: Record<string, string> = {
   "wedding-thali": JEWELRY_IMAGES.wedding,
   "jaffna-heritage": JEWELRY_IMAGES.heritage,
   "daily-gold": JEWELRY_IMAGES.gold,
+  "haram-collection": JEWELRY_IMAGES.haram,
+  "jimikki-collection": JEWELRY_IMAGES.jimikki,
+  "bangles-collection": JEWELRY_IMAGES.bangles,
+  "rings-collection": JEWELRY_IMAGES.rings,
+  "antique-collection": JEWELRY_IMAGES.antique,
 };
 
 interface CollectionsShowcaseProps {
@@ -31,7 +36,7 @@ export function CollectionsShowcase({ collections }: CollectionsShowcaseProps) {
         </AnimatedSection>
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {featured.map((collection, i) => {
-            const slug = collection.slug.current;
+            const slug = typeof collection.slug === "string" ? collection.slug : collection.slug?.current || "";
             const img = collection.bannerImage
               ? getImageUrl(collection.bannerImage, 600, 800)
               : COLLECTION_IMAGES[slug] || JEWELRY_IMAGES.default;

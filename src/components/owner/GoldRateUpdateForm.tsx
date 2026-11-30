@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
+import { getGoldRates, updateGoldRates } from "@/services/goldRateService";
 
 type GoldRateSummary = {
   recordedOn: string | null;
@@ -24,63 +25,71 @@ export function GoldRateUpdateForm() {
   });
 
   useEffect(() => {
-    const controller = new AbortController();
+    let isSubscribed = true;
 
     async function load() {
       try {
-        const response = await fetch("/api/gold-rates", { cache: "no-store", signal: controller.signal });
-        if (!response.ok) return;
-        const data = (await response.json()) as { rates?: GoldRateSummary };
-        setRates((current) => ({
-          recordedOn: data.rates?.recordedOn || current.recordedOn,
-          gold22k: data.rates?.gold22k ?? current.gold22k,
-          gold24k: data.rates?.gold24k ?? current.gold24k,
-        }));
+        const data = await getGoldRates();
+        if (isSubscribed) {
+          setRates((current) => ({
+            recordedOn: current.recordedOn || today,
+            gold22k: data.rates?.gold22k ?? current.gold22k,
+            gold24k: data.rates?.gold24k ?? current.gold24k,
+          }));
+        }
       } catch {
-        if (!controller.signal.aborted) setStatus("Could not load current rates.");
+        if (isSubscribed) setStatus("Could not load current rates.");
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (isSubscribed) setLoading(false);
       }
     }
 
     load();
-    return () => controller.abort();
+    return () => {
+      isSubscribed = false;
+    };
   }, []);
 
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSaving(true);
-    setStatus("Saving rates...");
+  const submit = useCallback(
+    async (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setSaving(true);
+      setStatus("Saving rates...");
 
-    try {
-      const response = await fetch("/api/gold-rates", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      try {
+        await updateGoldRates({
           date: rates.recordedOn || today,
           gold22k: Number(rates.gold22k),
           gold24k: Number(rates.gold24k),
           updatedBy: "Owner",
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || "Unable to save rates");
+        });
+        setStatus("Gold rates updated.");
+        router.refresh();
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : "Unable to update rates.");
+      } finally {
+        setSaving(false);
       }
-      setStatus("Gold rates updated.");
-      router.refresh();
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Unable to update rates.");
-    } finally {
-      setSaving(false);
-    }
-  };
+    },
+    [rates.recordedOn, rates.gold22k, rates.gold24k, router]
+  );
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-3">
         <label className="block space-y-2">
-          <span className="text-xs uppercase tracking-[0.3em] text-[var(--color-text-muted)]">22K gold rate</span>
+          <span className="text-xs uppercase tracking-[0.3em] text-[var(--color-text-muted)]">Effective Date</span>
+          <input
+            type="date"
+            required
+            value={rates.recordedOn || today}
+            onChange={(event) => setRates((current) => ({ ...current, recordedOn: event.target.value }))}
+            className="w-full rounded-2xl border border-gold/15 bg-white/85 px-4 py-3 text-[#2b1c15] outline-none focus:border-gold"
+            disabled={loading}
+          />
+        </label>
+        <label className="block space-y-2">
+          <span className="text-xs uppercase tracking-[0.3em] text-[var(--color-text-muted)]">22K gold rate (per g)</span>
           <input
             type="number"
             min={1}
@@ -93,7 +102,7 @@ export function GoldRateUpdateForm() {
           />
         </label>
         <label className="block space-y-2">
-          <span className="text-xs uppercase tracking-[0.3em] text-[var(--color-text-muted)]">24K gold rate</span>
+          <span className="text-xs uppercase tracking-[0.3em] text-[var(--color-text-muted)]">24K gold rate (per g)</span>
           <input
             type="number"
             min={1}

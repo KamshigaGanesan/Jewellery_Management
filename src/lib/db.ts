@@ -29,11 +29,19 @@ export async function connectToDatabase() {
   }
 
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI!, {
+    const opts = {
       dbName: process.env.MONGODB_DB || "indiran_jewellers",
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 5000,
+    };
+
+    cached.promise = mongoose.connect(MONGODB_URI!, opts).catch((err) => {
+      cached.promise = null;
+      throw err;
     });
   }
 
   cached.conn = await cached.promise;
   return cached.conn;
 }
+

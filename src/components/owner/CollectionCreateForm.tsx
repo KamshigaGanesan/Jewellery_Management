@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Save } from "lucide-react";
+import { createProduct } from "@/services/productService";
+import { api } from "@/services/api";
 
 const CATEGORY_HINTS = ["Bridal", "Temple", "Thali", "Haram", "Jimikki", "Bangles", "Rings", "Daily Wear"];
 
@@ -18,55 +20,45 @@ export function CollectionCreateForm() {
     image: null as File | null,
   });
 
-  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!form.image) {
-      setStatus("Please choose an image first.");
-      return;
-    }
-
-    setSaving(true);
-    setStatus("Uploading image...");
-
-    try {
-      const uploadData = new FormData();
-      uploadData.append("file", form.image);
-      uploadData.append("type", "image");
-
-      const uploadResponse = await fetch("/api/upload", { method: "POST", body: uploadData });
-      const uploadResult = await uploadResponse.json();
-      if (!uploadResponse.ok) {
-        throw new Error(uploadResult.error || "Image upload failed");
+  const submit = useCallback(
+    async (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (!form.image) {
+        setStatus("Please choose an image first.");
+        return;
       }
 
-      setStatus("Publishing collection...");
-      const response = await fetch("/api/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      setSaving(true);
+      setStatus("Uploading image...");
+
+      try {
+        const uploadData = new FormData();
+        uploadData.append("file", form.image);
+        uploadData.append("type", "image");
+
+        const uploadResult = await api.post<{ url: string }>("/api/upload", uploadData);
+
+        setStatus("Publishing collection...");
+        await createProduct({
           name: form.name,
           category: form.category,
           weightInGrams: Number(form.weightInGrams),
           estimatedPrice: form.estimatedPrice ? Number(form.estimatedPrice) : undefined,
           imageUrl: uploadResult.url,
           media: [{ url: uploadResult.url, type: "image" }],
-        }),
-      });
+        });
 
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || "Could not publish collection");
+        setForm({ name: "", category: form.category, weightInGrams: "", estimatedPrice: "", image: null });
+        setStatus("Collection published successfully.");
+        router.refresh();
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : "Could not publish collection.");
+      } finally {
+        setSaving(false);
       }
-
-      setForm({ name: "", category: form.category, weightInGrams: "", estimatedPrice: "", image: null });
-      setStatus("Collection published successfully.");
-      router.refresh();
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Could not publish collection.");
-    } finally {
-      setSaving(false);
-    }
-  };
+    },
+    [form.image, form.name, form.category, form.weightInGrams, form.estimatedPrice, router]
+  );
 
   return (
     <form onSubmit={submit} className="space-y-5">

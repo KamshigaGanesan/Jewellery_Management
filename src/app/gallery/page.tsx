@@ -7,6 +7,7 @@ import type { GalleryImage } from "@/lib/content/types";
 import { getImageUrl } from "@/lib/content/image";
 import { motion } from "framer-motion";
 import { JEWELRY_IMAGES } from "@/lib/constants";
+import { api } from "@/services/api";
 
 const heritageLabels = [
   "Temple Necklace",
@@ -23,10 +24,19 @@ export default function GalleryPage() {
   const [images, setImages] = useState<GalleryImage[]>([]);
 
   useEffect(() => {
-    fetch("/api/gallery")
-      .then((r) => r.json())
-      .then(setImages)
-      .catch(() => setImages([]));
+    let isSubscribed = true;
+    api
+      .get<GalleryImage[]>("/api/gallery")
+      .then((data) => {
+        if (isSubscribed) setImages(data || []);
+      })
+      .catch(() => {
+        if (isSubscribed) setImages([]);
+      });
+
+    return () => {
+      isSubscribed = false;
+    };
   }, []);
 
   const display =

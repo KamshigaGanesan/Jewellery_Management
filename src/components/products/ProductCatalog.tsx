@@ -10,15 +10,17 @@ import { getProductCategorySlug } from "@/lib/commerce";
 interface ProductCatalogProps {
   products: Product[];
   defaultCategory?: string;
+  defaultSearch?: string;
   title?: string;
 }
 
 export function ProductCatalog({
   products,
   defaultCategory = "all",
+  defaultSearch = "",
   title,
 }: ProductCatalogProps) {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(defaultSearch);
   const [category, setCategory] = useState(defaultCategory);
   const [sort, setSort] = useState("newest");
 

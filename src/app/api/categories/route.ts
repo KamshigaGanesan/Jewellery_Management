@@ -12,9 +12,27 @@ const categorySchema = z.object({
 });
 
 export async function GET() {
-  await connectToDatabase();
-  const categories = await CategoryModel.find().sort({ name: 1 });
-  return NextResponse.json({ categories });
+  try {
+    await connectToDatabase();
+    const categories = await CategoryModel.find().sort({ name: 1 });
+    if (categories.length > 0) {
+      return NextResponse.json({ categories });
+    }
+  } catch {
+    // Continue to fallback
+  }
+
+  const defaultCategories = [
+    { name: "Bridal", slug: "bridal" },
+    { name: "Temple Jewellery", slug: "temple" },
+    { name: "Thali", slug: "thali" },
+    { name: "Haram", slug: "haram" },
+    { name: "Jimikki", slug: "jimikki" },
+    { name: "Bangles", slug: "bangles" },
+    { name: "Rings", slug: "rings" },
+    { name: "Daily Wear", slug: "daily" },
+  ];
+  return NextResponse.json({ categories: defaultCategories });
 }
 
 export async function POST(request: Request) {

@@ -21,7 +21,7 @@ export function CTABanner() {
               <Link href="/contact" className="btn-gold">
                 Get Directions
               </Link>
-              <Link href="/inquiry" className="btn-outline-gold">
+              <Link href="/custom-order" className="btn-outline-gold">
                 Send Inquiry
               </Link>
             </div>

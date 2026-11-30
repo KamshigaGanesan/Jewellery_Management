@@ -7,7 +7,7 @@ import { JEWELRY_IMAGES, SHOP } from "@/lib/constants";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { formatDate } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export default async function HomePage() {
   const { latestArrivals, latestRates } = await getHomeData();

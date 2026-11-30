@@ -4,21 +4,21 @@ import { z } from "zod";
 import { connectToDatabase } from "@/lib/db";
 import { requireAdmin } from "@/lib/api-auth";
 import { CategoryModel, GoldRateModel, ProductModel } from "@/lib/models";
-import { summarizeGoldRates } from "@/lib/commerce";
+import { summarizeGoldRates, getProductCategorySlug } from "@/lib/commerce";
 
 const productSchema = z.object({
   name: z.string().min(2),
   slug: z.string().min(2).optional(),
-  description: z.string().min(10).optional(),
+  description: z.string().min(5).optional(),
   category: z.string().min(1),
   tags: z.array(z.string()).optional(),
-  media: z.array(z.object({ url: z.string().url(), type: z.enum(["image", "video"]) })).optional(),
-  imageUrl: z.string().url().optional(),
+  media: z.array(z.object({ url: z.string().min(1), type: z.enum(["image", "video"]) })).optional(),
+  imageUrl: z.string().min(1).optional(),
   goldPurity: z.string().default("22K"),
-  weightInGrams: z.number().positive(),
+  weightInGrams: z.number().nonnegative().default(0),
   makingCharge: z.number().nonnegative().default(0),
   wastagePercent: z.number().nonnegative().default(0),
-  estimatedPrice: z.number().positive().optional(),
+  estimatedPrice: z.number().nonnegative().optional(),
   stock: z.number().int().nonnegative().default(0),
   isAvailable: z.boolean().default(true),
   isTrending: z.boolean().default(false),
@@ -58,33 +58,55 @@ async function resolveCategoryId(categoryInput: string) {
 }
 
 async function getDefaultEstimatedPrice(weightInGrams: number) {
-  const latestRates = await GoldRateModel.find().sort({ recordedOn: -1, updatedAt: -1 }).limit(90).lean();
+  if (!weightInGrams || weightInGrams <= 0) return 0;
+  const latestRates = await GoldRateModel.find().sort({ recordedOn: -1, updatedAt: -1 }).limit(1).lean();
   const summary = summarizeGoldRates(latestRates);
-  const rate = summary.gold22k ?? 1;
-  return Math.max(Math.round(weightInGrams * rate), 1);
+  const rate = summary.gold22k ?? 0;
+  return Math.max(Math.round(weightInGrams * rate), 0);
 }
 
 export async function GET(request: Request) {
-  await connectToDatabase();
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q");
   const category = searchParams.get("category");
   const sort = searchParams.get("sort") || "newest";
 
-  const filter: Record<string, unknown> = {};
-  if (q) filter.name = { $regex: q, $options: "i" };
-  if (category) filter.category = category;
+  try {
+    await connectToDatabase();
 
-  const sortMap: Record<string, Record<string, 1 | -1>> = {
-    newest: { createdAt: -1 },
-    priceAsc: { estimatedPrice: 1 },
-    priceDesc: { estimatedPrice: -1 },
-  };
+    const filter: Record<string, unknown> = {};
+    if (q) filter.name = { $regex: q, $options: "i" };
+    if (category) filter.category = category;
 
-  const products = await ProductModel.find(filter)
-    .populate("category", "name slug")
-    .sort(sortMap[sort] || sortMap.newest);
-  return NextResponse.json({ products });
+    const sortMap: Record<string, Record<string, 1 | -1>> = {
+      newest: { createdAt: -1 },
+      priceAsc: { estimatedPrice: 1 },
+      priceDesc: { estimatedPrice: -1 },
+    };
+
+    const products = await ProductModel.find(filter)
+      .populate("category", "name slug")
+      .sort(sortMap[sort] || sortMap.newest);
+
+    if (products.length > 0) {
+      return NextResponse.json({ products });
+    }
+  } catch {
+    // Continue to fallback
+  }
+
+  const { products } = await import("@/lib/data/mock");
+  let filtered = products;
+  if (q) {
+    const term = q.toLowerCase();
+    filtered = filtered.filter((p) => p.name.toLowerCase().includes(term) || p.description?.toLowerCase().includes(term));
+  }
+  if (category && category !== "all") {
+    const cat = category.toLowerCase();
+    filtered = filtered.filter((p) => getProductCategorySlug(p as any).toLowerCase().includes(cat));
+  }
+
+  return NextResponse.json({ products: filtered });
 }
 
 export async function POST(request: Request) {

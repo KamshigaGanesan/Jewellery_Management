@@ -2,6 +2,7 @@ import type { ProductCategory } from "./content/types";
 import { SHOP } from "./constants";
 
 export function formatPrice(price: number): string {
+  if (!price || price <= 0) return "Price on Request";
   return new Intl.NumberFormat("en-LK", {
     style: "currency",
     currency: "LKR",

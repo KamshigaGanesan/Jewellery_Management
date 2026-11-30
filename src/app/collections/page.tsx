@@ -9,7 +9,7 @@ import { getImageUrl } from "@/lib/content/image";
 import { getCollectionsData } from "@/lib/server-data";
 import { ProductCatalog } from "@/components/products/ProductCatalog";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Tamil Jewellery Collections",
@@ -22,7 +22,7 @@ export default async function CollectionsPage({
 }: {
   searchParams: Promise<{ q?: string; category?: string }>;
 }) {
-  await searchParams;
+  const resolvedParams = await searchParams;
   const { products, categories } = await getCollectionsData();
   const showcaseCollections = [
     {
@@ -34,38 +34,59 @@ export default async function CollectionsPage({
     },
     {
       id: "c2",
-      title: "Bridal Sets",
-      subtitle: "Wedding-ready statement pieces",
+      title: "Bridal Sets & Thali",
+      subtitle: "Wedding-ready statement pieces and thali kodi",
       image: JEWELRY_IMAGES.wedding,
       href: "/collections/wedding-thali",
     },
     {
       id: "c3",
-      title: "Pendants",
-      subtitle: "Lotus and floral focal pieces",
+      title: "Lotus & Pendants",
+      subtitle: "Lotus and floral focal pieces with pearl drops",
       image: JEWELRY_IMAGES.heritage,
       href: "/collections/jaffna-heritage",
     },
     {
       id: "c4",
-      title: "Daily Gold",
-      subtitle: "Elegant everyday wear",
+      title: "Daily Gold Wear",
+      subtitle: "Elegant everyday chains, rings, and studs",
       image: JEWELRY_IMAGES.gold,
       href: "/collections/daily-gold",
     },
     {
       id: "c5",
-      title: "Signature Necklaces",
-      subtitle: "Bold bridal silhouettes",
-      image: JEWELRY_IMAGES.bridalBanner,
-      href: "/wedding",
+      title: "Traditional Haram",
+      subtitle: "Multi-layered royal haram and mango mala",
+      image: JEWELRY_IMAGES.haram,
+      href: "/collections/haram-collection",
     },
     {
       id: "c6",
-      title: "Browse All",
-      subtitle: "See the full jewellery range",
-      image: JEWELRY_IMAGES.hero[0],
-      href: "/products",
+      title: "Jimikki & Mattal",
+      subtitle: "Classic Tamil bell jimikkis and ear chains",
+      image: JEWELRY_IMAGES.jimikki,
+      href: "/collections/jimikki-collection",
+    },
+    {
+      id: "c7",
+      title: "Bangles & Kada",
+      subtitle: "22K gold kada, screw bangles, and valayal",
+      image: JEWELRY_IMAGES.bangles,
+      href: "/collections/bangles-collection",
+    },
+    {
+      id: "c8",
+      title: "Gold Rings & Bands",
+      subtitle: "Navaratna rings and traditional wedding bands",
+      image: JEWELRY_IMAGES.rings,
+      href: "/collections/rings-collection",
+    },
+    {
+      id: "c9",
+      title: "Antique Heirlooms",
+      subtitle: "Vaddanam waist belts and temple accessories",
+      image: JEWELRY_IMAGES.antique,
+      href: "/collections/antique-collection",
     },
   ];
   const heroImage = getImageUrl(showcaseCollections[0]?.image, 1200, 1600) || JEWELRY_IMAGES.bridalBanner;
@@ -165,7 +186,12 @@ export default async function CollectionsPage({
         </div>
 
         <div className="mt-12">
-          <ProductCatalog products={products} title="Shop Collections" />
+          <ProductCatalog
+            products={products}
+            title="Shop Collections"
+            defaultCategory={resolvedParams.category || resolvedParams.q || "all"}
+            defaultSearch={resolvedParams.q && !resolvedParams.category ? resolvedParams.q : ""}
+          />
         </div>
       </section>
     </>

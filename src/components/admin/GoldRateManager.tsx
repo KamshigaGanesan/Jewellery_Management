@@ -1,27 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Minus, Pencil, Trash2 } from "lucide-react";
-
-type RateRecord = {
-  _id: string;
-  type: "22K" | "24K";
-  pricePerGram: number;
-  recordedOn: string;
-  updatedBy?: string;
-  changeDirection?: "up" | "down" | "same";
-};
-
-type GoldRateSummary = {
-  recordedOn: string | null;
-  updatedAt: string | null;
-  updatedBy: string | null;
-  gold22k: number | null;
-  gold24k: number | null;
-  change22k: number;
-  change24k: number;
-  history: RateRecord[];
-};
+import type { GoldRateSummary, GoldRateRecord } from "@/lib/commerce";
+import {
+  getGoldRates,
+  updateGoldRates,
+  patchGoldRate,
+  deleteGoldRate,
+} from "@/services/goldRateService";
 
 const emptySummary: GoldRateSummary = {
   recordedOn: null,
@@ -29,8 +16,10 @@ const emptySummary: GoldRateSummary = {
   updatedBy: null,
   gold22k: null,
   gold24k: null,
+  silver: null,
   change22k: 0,
   change24k: 0,
+  changeSilver: 0,
   history: [],
 };
 
@@ -52,11 +41,10 @@ export function GoldRateManager() {
     gold24k: "",
   });
 
-  async function loadRates() {
+  const loadRates = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await fetch("/api/gold-rates", { cache: "no-store" });
-      const data = await response.json();
+      const data = await getGoldRates();
       const nextSummary = data.rates || emptySummary;
       setSummary(nextSummary);
       setForm((current) => ({
@@ -69,48 +57,43 @@ export function GoldRateManager() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
     loadRates();
-  }, []);
+  }, [loadRates]);
 
   const groupedHistory = useMemo(
     () => summary.history.filter((entry) => entry.type === "22K" || entry.type === "24K").slice(0, 18),
     [summary.history],
   );
 
-  async function submitRates(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaving(true);
-    setStatus("Updating rates...");
+  const submitRates = useCallback(
+    async (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setSaving(true);
+      setStatus("Updating rates...");
 
-    try {
-      const response = await fetch("/api/gold-rates", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      try {
+        const data = await updateGoldRates({
           date: form.date,
           gold22k: Number(form.gold22k),
           gold24k: Number(form.gold24k),
           updatedBy: "Owner",
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || "Unable to save rates");
+        });
+        setSummary(data.rates || emptySummary);
+        setStatus("Gold rates updated successfully.");
+        setForm((current) => ({ ...current, gold22k: "", gold24k: "" }));
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : "Unable to update rates.");
+      } finally {
+        setSaving(false);
       }
-      setSummary(data.rates || emptySummary);
-      setStatus("Gold rates updated successfully.");
-      setForm((current) => ({ ...current, gold22k: "", gold24k: "" }));
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Unable to update rates.");
-    } finally {
-      setSaving(false);
-    }
-  }
+    },
+    [form.date, form.gold22k, form.gold24k]
+  );
 
-  async function editEntry(entry: RateRecord) {
+  const editEntry = useCallback(async (entry: GoldRateRecord) => {
     const priceInput = window.prompt(`Edit ${entry.type} price per gram`, String(entry.pricePerGram));
     if (!priceInput) return;
 
@@ -120,48 +103,36 @@ export function GoldRateManager() {
       return;
     }
 
-    const response = await fetch("/api/gold-rates", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: entry._id, pricePerGram: parsed, updatedBy: "Owner" }),
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      setStatus(data.error || "Unable to edit entry.");
-      return;
+    try {
+      const data = await patchGoldRate({ id: entry._id, pricePerGram: parsed, updatedBy: "Owner" });
+      setSummary(data.rates || emptySummary);
+      setStatus(`${entry.type} rate updated.`);
+    } catch (err: any) {
+      setStatus(err?.message || "Unable to edit entry.");
     }
+  }, []);
 
-    setSummary(data.rates || emptySummary);
-    setStatus(`${entry.type} rate updated.`);
-  }
-
-  async function deleteEntry(entry: RateRecord) {
+  const deleteEntry = useCallback(async (entry: GoldRateRecord) => {
     const confirmed = window.confirm(`Delete ${entry.type} entry on ${entry.recordedOn}?`);
     if (!confirmed) return;
 
-    const response = await fetch("/api/gold-rates", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: entry._id }),
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      setStatus(data.error || "Unable to delete entry.");
-      return;
+    try {
+      const data = await deleteGoldRate(entry._id);
+      setSummary(data.rates || emptySummary);
+      setStatus("Entry deleted.");
+    } catch (err: any) {
+      setStatus(err?.message || "Unable to delete entry.");
     }
+  }, []);
 
-    setSummary(data.rates || emptySummary);
-    setStatus("Entry deleted.");
-  }
-
-  function fillFromLatest() {
+  const fillFromLatest = useCallback(() => {
     setForm((current) => ({
       ...current,
       gold22k: summary.gold22k ? String(summary.gold22k) : current.gold22k,
       gold24k: summary.gold24k ? String(summary.gold24k) : current.gold24k,
     }));
     setStatus("Filled latest values. Update only if needed, then click save.");
-  }
+  }, [summary.gold22k, summary.gold24k]);
 
   return (
     <div className="mt-8 space-y-5">
@@ -214,7 +185,7 @@ export function GoldRateManager() {
             className="rounded-2xl border border-[var(--color-border)] bg-white/70 px-4 py-3 text-sm outline-none focus:border-gold"
           />
           <button disabled={saving} className="btn-gold md:col-span-3" type="submit">
-            {saving ? "Saving rates..." : "Save Today\'s Rates"}
+            {saving ? "Saving rates..." : "Save Today's Rates"}
           </button>
         </form>
 

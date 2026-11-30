@@ -16,7 +16,7 @@ const FALLBACK_BY_CATEGORY: Record<string, string> = {
   thali: JEWELRY_IMAGES.thali,
   haram: JEWELRY_IMAGES.gold,
   jimikki: JEWELRY_IMAGES.jimikki,
-  bangles: JEWELRY_IMAGES.bangles,
+  bangles: "/images/products/placeholder-jewellery.png",
   rings: JEWELRY_IMAGES.gold,
   temple: JEWELRY_IMAGES.temple,
   wedding: JEWELRY_IMAGES.wedding,

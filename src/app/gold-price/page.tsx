@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { connectToDatabase } from "@/lib/db";
 import { GoldRateModel } from "@/lib/models";
-import { summarizeGoldRates } from "@/lib/commerce";
+import { summarizeGoldRates, type GoldRateRecord } from "@/lib/commerce";
+import { getFallbackGoldRateSummary } from "@/lib/server-data";
 import { ArrowDownRight, ArrowUpRight, Minus, TrendingUp } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Daily Gold Price",
@@ -12,9 +14,15 @@ export const metadata: Metadata = {
 };
 
 export default async function GoldPricePage() {
-  await connectToDatabase();
-  const rates = await GoldRateModel.find().sort({ recordedOn: -1, updatedAt: -1 }).limit(90).lean();
-  const summary = summarizeGoldRates(rates);
+  let rates: GoldRateRecord[] = [];
+  try {
+    await connectToDatabase();
+    rates = (await GoldRateModel.find().sort({ recordedOn: -1, updatedAt: -1 }).limit(90).lean()) as GoldRateRecord[];
+  } catch {
+    rates = [];
+  }
+
+  const summary = rates.length > 0 ? summarizeGoldRates(rates) : getFallbackGoldRateSummary();
   const latestRates = summary.history.filter((rate) => rate.type === "22K" || rate.type === "24K").slice(0, 4);
   const trendPoints = summary.history
     .slice()
@@ -36,22 +44,50 @@ export default async function GoldPricePage() {
     .filter((point) => point.gold22k !== null || point.gold24k !== null)
     .slice(-12);
 
+  // If only 1 date point exists in history, synthesize previous point from previousPricePerGram if available
+  if (trendPoints.length === 1) {
+    const current = trendPoints[0];
+    const rec22 = summary.history.find((r) => r.type === "22K");
+    const rec24 = summary.history.find((r) => r.type === "24K");
+    if (
+      (typeof rec22?.previousPricePerGram === "number" && rec22.previousPricePerGram > 0) ||
+      (typeof rec24?.previousPricePerGram === "number" && rec24.previousPricePerGram > 0)
+    ) {
+      trendPoints.unshift({
+        date: "Prev Rate",
+        gold22k: rec22?.previousPricePerGram ?? current.gold22k,
+        gold24k: rec24?.previousPricePerGram ?? current.gold24k,
+      });
+    }
+  }
+
   const seriesValues = trendPoints.flatMap((point) => [point.gold22k, point.gold24k]).filter((value): value is number => typeof value === "number");
   const minValue = seriesValues.length > 0 ? Math.min(...seriesValues) : 0;
   const maxValue = seriesValues.length > 0 ? Math.max(...seriesValues) : 1;
-  const range = Math.max(maxValue - minValue, 1);
+  const rawRange = maxValue - minValue;
+  const padding = Math.max(Math.round((maxValue || 1000) * 0.08), rawRange === 0 ? 1000 : Math.round(rawRange * 0.2));
+  const yMin = Math.max(0, minValue - padding);
+  const yMax = maxValue + padding;
+  const range = Math.max(yMax - yMin, 1);
 
   const buildPolyline = (key: "gold22k" | "gold24k") => {
     const values = trendPoints
       .map((point) => point[key])
       .filter((value): value is number => typeof value === "number");
     if (values.length === 0) return "";
-    return values
-      .map((value, index) => {
-        const x = values.length === 1 ? 50 : (index / (values.length - 1)) * 100;
-        const y = 100 - ((value - minValue) / range) * 100;
+    if (trendPoints.length === 1) {
+      const y = 100 - ((values[0] - yMin) / range) * 100;
+      return `0,${y} 100,${y}`;
+    }
+    return trendPoints
+      .map((point, index) => {
+        const val = point[key];
+        if (typeof val !== "number") return null;
+        const x = (index / (trendPoints.length - 1)) * 100;
+        const y = 100 - ((val - yMin) / range) * 100;
         return `${x},${y}`;
       })
+      .filter(Boolean)
       .join(" ");
   };
 
@@ -127,9 +163,27 @@ export default async function GoldPricePage() {
                 ))}
                 <polyline fill="none" stroke="url(#trend22)" strokeWidth="2.5" points={buildPolyline("gold22k")} />
                 <polyline fill="none" stroke="url(#trend24)" strokeWidth="2.5" points={buildPolyline("gold24k")} />
+                {trendPoints.map((point, index) => {
+                  const x = trendPoints.length === 1 ? 50 : (index / (trendPoints.length - 1)) * 100;
+                  const y22 = point.gold22k !== null ? 100 - ((point.gold22k - yMin) / range) * 100 : null;
+                  const y24 = point.gold24k !== null ? 100 - ((point.gold24k - yMin) / range) * 100 : null;
+                  return (
+                    <g key={point.date + index}>
+                      {y22 !== null && <circle cx={x} cy={y22} r="3" fill="#d4af37" />}
+                      {y24 !== null && <circle cx={x} cy={y24} r="3" fill="#8b5a2b" />}
+                    </g>
+                  );
+                })}
               </svg>
             ) : (
               <p className="py-16 text-center text-sm text-[var(--color-text-muted)]">No trend data yet.</p>
+            )}
+            {trendPoints.length > 0 && (
+              <div className="mt-3 flex justify-between text-xs text-[var(--color-text-muted)]">
+                {trendPoints.map((pt, i) => (
+                  <span key={pt.date + i}>{pt.date}</span>
+                ))}
+              </div>
             )}
           </div>
         </div>

@@ -1,9 +1,10 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LockKeyhole, Sparkles, Mail } from "lucide-react";
+import { adminLogin } from "@/services/authService";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -12,33 +13,30 @@ export default function AdminLoginPage() {
   const [message, setMessage] = useState("Sign in to update daily gold rates.");
   const [loading, setLoading] = useState(false);
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setLoading(true);
-    setMessage("Checking credentials...");
+  const submit = useCallback(
+    async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      setLoading(true);
+      setMessage("Checking credentials...");
 
-    try {
-      const response = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+      try {
+        const data = await adminLogin({ email, password });
 
-      const data = await response.json();
+        if (data?.user?.role !== "admin") {
+          setMessage("Access forbidden. Admin role required.");
+          return;
+        }
 
-      if (!response.ok || data?.user?.role !== "admin") {
-        setMessage("Incorrect password. Try again.");
-        return;
+        router.push("/update-gold-rate");
+        router.refresh();
+      } catch (err: any) {
+        setMessage(err?.message || "Incorrect email or password. Try again.");
+      } finally {
+        setLoading(false);
       }
-
-      router.push("/update-gold-rate");
-      router.refresh();
-    } catch {
-      setMessage("Login failed. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [email, password, router]
+  );
 
   return (
     <section className="section-ribbon flex min-h-screen items-center justify-center px-4 py-28">

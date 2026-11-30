@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Plus, Save, LogOut, Sparkles } from "lucide-react";
 import { JEWELRY_IMAGES } from "@/lib/constants";
+import { api } from "@/services/api";
+import { adminLogout } from "@/services/authService";
 import type {
   AdminState,
   AdminHeroBanner,
@@ -26,31 +28,28 @@ export function AdminDashboard({ initialState }: AdminDashboardProps) {
   const [status, setStatus] = useState("Ready to save draft changes.");
   const [saving, setSaving] = useState(false);
 
-  const saveState = async () => {
+  const saveState = useCallback(async () => {
     setSaving(true);
     setStatus("Saving changes...");
     try {
-      const response = await fetch("/api/admin/state", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ state }),
-      });
-      if (!response.ok) {
-        throw new Error("Failed to save state");
-      }
+      await api.put("/api/admin/state", { state });
       setStatus("Draft saved successfully.");
     } catch {
       setStatus("Could not save changes. Please try again.");
     } finally {
       setSaving(false);
     }
-  };
+  }, [state]);
 
-  const logout = async () => {
-    await fetch("/api/admin/logout", { method: "POST" });
+  const logout = useCallback(async () => {
+    try {
+      await adminLogout();
+    } catch {
+      // ignore
+    }
     router.push("/admin/login");
     router.refresh();
-  };
+  }, [router]);
 
   const updateHeroBanner = (
     index: number,

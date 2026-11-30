@@ -9,20 +9,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Logo } from "./Logo";
 import type { GoldRateSummary } from "@/lib/commerce";
 
-const collectionLinks = [
-  { href: "/collections?q=bridal", label: "Bridal Sets", caption: "Layered wedding gold", initials: "BR" },
-  { href: "/collections?q=thali", label: "Thali", caption: "Traditional thali chains", initials: "TH" },
-  { href: "/collections?q=haram", label: "Haram", caption: "Statement neck pieces", initials: "HA" },
-  { href: "/collections?q=jimikki", label: "Jimikki", caption: "Classic Tamil earrings", initials: "JI" },
-  { href: "/collections?q=bangles", label: "Bangles", caption: "Daily and bridal styles", initials: "BA" },
-  { href: "/collections?q=rings", label: "Rings", caption: "Gold rings and bands", initials: "RI" },
-];
-
-const featuredCollectionLinks = [
-  { href: "/collections", label: "All Collections" },
-  { href: "/collections?q=temple", label: "Temple Jewellery" },
-  { href: "/collections?q=daily", label: "Daily Wear" },
-  { href: "/collections?q=custom", label: "Custom Designs" },
+const realCollections = [
+  { href: "/collections/temple-jewelry", label: "Temple Jewelry", caption: "Lakshmi coins & heritage layers", initials: "TJ" },
+  { href: "/collections/wedding-thali", label: "Bridal Sets & Thali", caption: "Wedding sets & thali kodi", initials: "BT" },
+  { href: "/collections/jaffna-heritage", label: "Lotus & Pendants", caption: "Lotus motifs & pearl drops", initials: "LP" },
+  { href: "/collections/daily-gold", label: "Daily Gold Wear", caption: "Everyday chains, rings & studs", initials: "DG" },
+  { href: "/collections/haram-collection", label: "Traditional Haram", caption: "Royal haram & mango mala", initials: "TH" },
+  { href: "/collections/jimikki-collection", label: "Jimikki & Mattal", caption: "Classic Tamil bell jimikkis", initials: "JM" },
+  { href: "/collections/bangles-collection", label: "Bangles & Kada", caption: "22K kada, bangles & valayal", initials: "BK" },
+  { href: "/collections/rings-collection", label: "Gold Rings & Bands", caption: "Navaratna & wedding bands", initials: "GR" },
+  { href: "/collections/antique-collection", label: "Antique Heirlooms", caption: "Vaddanam & temple ornaments", initials: "AH" },
 ];
 
 const navLinks = [
@@ -131,24 +127,24 @@ export function Header() {
                   onMouseEnter={openCollections}
                   onMouseLeave={closeCollections}
                 >
-                  <div className="mx-auto grid max-w-7xl overflow-hidden rounded-[1.4rem] border border-gold/14 bg-[#fffaf2] shadow-[0_28px_70px_rgba(48,29,18,0.18)] lg:grid-cols-[1fr_0.72fr_0.86fr]">
+                  <div className="mx-auto grid max-w-7xl overflow-hidden rounded-[1.4rem] border border-gold/14 bg-[#fffaf2] shadow-[0_28px_70px_rgba(48,29,18,0.18)] lg:grid-cols-[1.4fr_0.75fr_0.85fr]">
                     <div className="p-7">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-gold/80">
-                        Our Jewellery
+                        Our Collections
                       </p>
-                      <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4">
-                        {collectionLinks.map((item) => (
+                      <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-3.5">
+                        {realCollections.slice(0, 6).map((item) => (
                           <Link
                             key={item.href}
                             href={item.href}
-                            className="group/item flex min-h-[64px] items-center gap-3 rounded-xl p-2.5 transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-gold/8"
+                            className="group/item flex min-h-[58px] items-center gap-3 rounded-xl p-2.5 transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-gold/8"
                             onClick={() => setCollectionsOpen(false)}
                           >
                             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold/18 bg-white font-serif text-[12px] text-gold shadow-[0_8px_22px_rgba(122,84,40,0.08)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/item:scale-105 group-hover/item:border-gold/30">
                               {item.initials}
                             </span>
                             <span className="min-w-0">
-                              <span className="block font-serif text-[17px] leading-tight text-[#2b1c15] transition-colors duration-300 group-hover/item:text-gold">
+                              <span className="block font-serif text-[16px] leading-tight text-[#2b1c15] transition-colors duration-300 group-hover/item:text-gold">
                                 {item.label}
                               </span>
                               <span className="mt-0.5 block text-[11px] leading-4 text-[var(--color-text-muted)]">
@@ -162,37 +158,43 @@ export function Header() {
 
                     <div className="border-x border-gold/10 bg-white/58 p-7">
                       <p className="text-[11px] font-semibold uppercase tracking-[0.34em] text-gold/80">
-                        Quick Browse
+                        More Collections
                       </p>
-                      <div className="mt-6 grid gap-3">
-                        {featuredCollectionLinks.map((item) => (
+                      <div className="mt-6 grid gap-2.5">
+                        {realCollections.slice(6).map((item) => (
                           <Link
                             key={item.href}
                             href={item.href}
-                            className="flex items-center justify-between rounded-xl border border-gold/12 bg-white/72 px-4 py-3 text-sm font-medium text-[#2b1c15] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-gold/28 hover:text-gold hover:shadow-[0_8px_20px_rgba(122,84,40,0.04)]"
+                            className="group/item flex items-center gap-3 rounded-xl border border-gold/12 bg-white/72 p-2.5 text-sm font-medium text-[#2b1c15] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:border-gold/28 hover:text-gold hover:shadow-[0_8px_20px_rgba(122,84,40,0.04)]"
                             onClick={() => setCollectionsOpen(false)}
                           >
-                            {item.label}
-                            <span className="text-gold transition-transform duration-300 group-hover:translate-x-1">+</span>
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gold/18 bg-white font-serif text-[11px] text-gold">
+                              {item.initials}
+                            </span>
+                            <span className="min-w-0 font-serif text-[15px] leading-tight text-[#2b1c15] group-hover/item:text-gold">
+                              {item.label}
+                            </span>
                           </Link>
                         ))}
                       </div>
-                      <Link
-                        href="/collections"
-                        className="mt-6 inline-flex text-sm font-semibold text-gold transition-colors duration-300 hover:text-gold-dark"
-                        onClick={() => setCollectionsOpen(false)}
-                      >
-                        View all jewellery
-                      </Link>
+                      <div className="mt-6 border-t border-gold/10 pt-4">
+                        <Link
+                          href="/collections"
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold transition-colors duration-300 hover:text-gold-dark"
+                          onClick={() => setCollectionsOpen(false)}
+                        >
+                          View all 9 collections →
+                        </Link>
+                      </div>
                     </div>
 
                     <Link
-                      href="/collections?q=bridal"
+                      href="/collections/wedding-thali"
                       className="relative min-h-[330px] overflow-hidden bg-[#1b100c]"
                       onClick={() => setCollectionsOpen(false)}
                     >
                       <Image
-                        src="/images/menu/luthufunnissa.jpeg"
+                        src="/images/collections/download (2).jpeg"
                         alt="Tamil bridal jewellery collection"
                         fill
                         className="object-cover object-[center_20%] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105"
@@ -281,7 +283,17 @@ export function Header() {
                 </button>
                 {collectionsOpen && (
                   <div className="grid gap-1 rounded-2xl border border-[var(--color-border)] bg-white/80 p-2">
-                    {collectionLinks.map((item) => (
+                    <Link
+                      href="/collections"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        setCollectionsOpen(false);
+                      }}
+                      className="rounded-xl px-3 py-2 text-sm font-semibold text-gold transition-all hover:bg-gold/10"
+                    >
+                      All Collections
+                    </Link>
+                    {realCollections.map((item) => (
                       <Link
                         key={`mobile-${item.href}`}
                         href={item.href}
@@ -289,7 +301,7 @@ export function Header() {
                           setMobileOpen(false);
                           setCollectionsOpen(false);
                         }}
-                        className="rounded-xl px-3 py-3 text-sm font-medium tracking-wide text-[var(--color-text)] transition-all hover:bg-gold/10 hover:text-gold"
+                        className="rounded-xl px-3 py-2 text-sm font-medium tracking-wide text-[var(--color-text)] transition-all hover:bg-gold/10 hover:text-gold"
                       >
                         {item.label}
                       </Link>

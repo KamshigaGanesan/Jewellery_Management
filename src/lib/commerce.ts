@@ -113,14 +113,16 @@ export function summarizeGoldRates(records: GoldRateRecord[]): GoldRateSummary {
   const latestByType = new Map<GoldRateType, GoldRateRecord>();
   const previousByType = new Map<GoldRateType, GoldRateRecord>();
 
-  for (const record of records) {
-    const current = latestByType.get(record.type);
-    if (!current) {
-      latestByType.set(record.type, record);
-      continue;
-    }
-    if (new Date(record.recordedOn).getTime() > new Date(current.recordedOn).getTime()) {
-      previousByType.set(record.type, current);
+  const sorted = [...records].sort((a, b) => {
+    const dateComp = new Date(b.recordedOn).getTime() - new Date(a.recordedOn).getTime();
+    if (dateComp !== 0) return dateComp;
+    const aUp = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+    const bUp = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+    return bUp - aUp;
+  });
+
+  for (const record of sorted) {
+    if (!latestByType.has(record.type)) {
       latestByType.set(record.type, record);
     } else if (!previousByType.has(record.type)) {
       previousByType.set(record.type, record);
@@ -133,10 +135,16 @@ export function summarizeGoldRates(records: GoldRateRecord[]): GoldRateSummary {
   const silver = latestByType.get("Silver")?.pricePerGram ?? null;
 
   const changeFor = (type: GoldRateType) => {
-    const current = latestByType.get(type)?.pricePerGram;
+    const current = latestByType.get(type);
+    if (!current || typeof current.pricePerGram !== "number") return 0;
+    if (typeof current.previousPricePerGram === "number") {
+      return current.pricePerGram - current.previousPricePerGram;
+    }
     const previous = previousByType.get(type)?.pricePerGram;
-    if (typeof current !== "number" || typeof previous !== "number") return 0;
-    return current - previous;
+    if (typeof previous === "number") {
+      return current.pricePerGram - previous;
+    }
+    return 0;
   };
 
   return {
@@ -149,7 +157,7 @@ export function summarizeGoldRates(records: GoldRateRecord[]): GoldRateSummary {
     change22k: changeFor("22K"),
     change24k: changeFor("24K"),
     changeSilver: changeFor("Silver"),
-    history: records,
+    history: sorted,
   };
 }
 
